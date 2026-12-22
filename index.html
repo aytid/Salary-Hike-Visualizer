@@ -210,24 +210,24 @@
     <!-- ===================================================================== -->
     <!-- MODE TABS: GROSS CTC VS EST. IN-HAND (DIRECTLY AFTER HEADER)          -->
     <!-- ===================================================================== -->
-    <nav aria-label="Salary calculation mode" class="grid grid-cols-2 gap-2.5 sm:gap-3 bg-tactile-gray p-1.5 rounded-[14px] border-2 border-ink" style="box-shadow: 3px 3px 0px #111111;">
+    <nav aria-label="Salary calculation mode" class="grid grid-cols-2 gap-2 bg-tactile-gray p-1 rounded-[12px] border-2 border-ink" style="box-shadow: 3px 3px 0px #111111;">
       <button
         id="mode-gross-btn"
         onclick="setCalculationMode('gross')"
-        class="py-2.5 px-3 rounded-[10px] text-xs sm:text-sm font-extrabold transition-all bg-ink text-white border-2 border-ink flex items-center justify-center gap-2"
+        class="py-1.5 px-2.5 rounded-[8px] text-[11px] sm:text-xs font-extrabold transition-all bg-ink text-white border-2 border-ink flex items-center justify-center gap-1.5"
       >
-        <i data-lucide="wallet" class="w-4 h-4 stroke-[2.5]"></i>
+        <i data-lucide="wallet" class="w-3.5 h-3.5 stroke-[2.5]"></i>
         <span>Gross CTC</span>
-        <span class="hidden sm:inline-block text-[10px] px-1.5 py-0.5 bg-white/15 text-white rounded-full font-mono">÷ 12</span>
+        <span class="hidden sm:inline-block text-[9px] px-1.5 py-0.5 bg-white/15 text-white rounded-full font-mono">÷ 12</span>
       </button>
       <button
         id="mode-net-btn"
         onclick="setCalculationMode('net')"
-        class="py-2.5 px-3 rounded-[10px] text-xs sm:text-sm font-extrabold transition-all text-ink hover:bg-white/70 border-2 border-transparent flex items-center justify-center gap-2"
+        class="py-1.5 px-2.5 rounded-[8px] text-[11px] sm:text-xs font-extrabold transition-all text-ink hover:bg-white/70 border-2 border-transparent flex items-center justify-center gap-1.5"
       >
-        <i data-lucide="banknote" class="w-4 h-4 stroke-[2.5]"></i>
+        <i data-lucide="banknote" class="w-3.5 h-3.5 stroke-[2.5]"></i>
         <span>Est. In-Hand</span>
-        <span class="text-[10px] px-1.5 py-0.5 bg-tactile-mint text-ink border border-ink rounded-full font-mono font-extrabold">÷ 14</span>
+        <span class="text-[9px] px-1.5 py-0.5 bg-tactile-mint text-ink border border-ink rounded-full font-mono font-extrabold">÷ 14</span>
       </button>
     </nav>
 
@@ -1297,7 +1297,7 @@
       baseInputEl.value = amount.toLocaleString('en-IN');
       syncInputsFromActiveHike();
       renderAll();
-      showToast(mode === 'net' ? 'Switched to Estimated In-Hand (Annual ÷ 14)' : 'Switched to Gross CTC');
+      showToast(`Base CTC updated to ${formatINR(amount)}`, 'success');
     }
 
     hikeSliderEl.addEventListener('input', (e) => {
@@ -1400,19 +1400,15 @@
       const netBtn = document.getElementById('mode-net-btn');
 
       if (mode === 'gross') {
-        grossBtn.className = 'py-2.5 px-3 rounded-[10px] text-xs sm:text-sm font-extrabold transition-all bg-ink text-white border-2 border-ink flex items-center justify-center gap-2';
-        netBtn.className = 'py-2.5 px-3 rounded-[10px] text-xs sm:text-sm font-extrabold transition-all text-ink hover:bg-white/70 border-2 border-transparent flex items-center justify-center gap-2';
+        grossBtn.className = 'py-1.5 px-2.5 rounded-[8px] text-[11px] sm:text-xs font-extrabold transition-all bg-ink text-white border-2 border-ink flex items-center justify-center gap-1.5';
+        netBtn.className = 'py-1.5 px-2.5 rounded-[8px] text-[11px] sm:text-xs font-extrabold transition-all text-ink hover:bg-white/70 border-2 border-transparent flex items-center justify-center gap-1.5';
       } else {
-        netBtn.className = 'py-2.5 px-3 rounded-[10px] text-xs sm:text-sm font-extrabold transition-all bg-tactile-green text-ink border-2 border-ink flex items-center justify-center gap-2';
-        grossBtn.className = 'py-2.5 px-3 rounded-[10px] text-xs sm:text-sm font-extrabold transition-all text-ink hover:bg-white/70 border-2 border-transparent flex items-center justify-center gap-2';
+        netBtn.className = 'py-1.5 px-2.5 rounded-[8px] text-[11px] sm:text-xs font-extrabold transition-all bg-tactile-green text-ink border-2 border-ink flex items-center justify-center gap-1.5';
+        grossBtn.className = 'py-1.5 px-2.5 rounded-[8px] text-[11px] sm:text-xs font-extrabold transition-all text-ink hover:bg-white/70 border-2 border-transparent flex items-center justify-center gap-1.5';
       }
 
       renderAll();
       showToast(mode === 'net' ? 'Switched to Estimated In-Hand (Annual ÷ 14)' : 'Switched to Gross CTC (Annual ÷ 12)');
-    }
-
-      renderAll();
-      showToast(mode === 'net' ? 'Switched to Estimated In-Hand (FY 2026-27)' : 'Switched to Gross CTC');
     }
 
     function sortScenarios() {
