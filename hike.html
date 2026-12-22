@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PayScaleX — Side-by-Side Salary & Hike Comparison</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            ink: '#111111',
+            canvas: '#F9F8F4',
+            dotgrid: '#D6D3CB',
+            tactile: {
+              green: '#00D064',
+              greenHover: '#00B857',
+              mint: '#E6FBF0',
+              cream: '#FFF6DF',
+              blueTint: '#EBF3FF',
+              coralTint: '#FFECE8',
+              gray: '#EFECE6',
+              amber: '#F5A623',
+              blue: '#2563EB',
+              coral: '#EE4B2B',
+              muted: '#555555',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #F9F8F4;
+      background-image: radial-gradient(#D6D3CB 1px, transparent 1px);
+      background-size: 16px 16px;
+      color: #111111;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Kinetic Neo-Brutalist Surfaces */
+    .tactile-card {
+      background-color: #FFFFFF;
+      border: 2px solid #111111;
+      border-radius: 14px;
+      box-shadow: 4px 4px 0px #111111;
+    }
+
+    .tactile-card-mint {
+      background-color: #E6FBF0;
+      border: 2px solid #111111;
+      border-radius: 14px;
+      box-shadow: 4px 4px 0px #111111;
+    }
+
+    .tactile-card-cream {
+      background-color: #FFF6DF;
+      border: 2px solid #111111;
+      border-radius: 14px;
+      box-shadow: 4px 4px 0px #111111;
+    }
+
+    .tactile-input {
+      background-color: #FFFFFF;
+      border: 2px solid #111111;
+      border-radius: 10px;
+      box-shadow: 2px 2px 0px #111111;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .tactile-input:focus {
+      outline: none;
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0px #111111;
+      background-color: #FFFFFF;
+    }
+
+    .tactile-btn {
+      border: 2px solid #111111;
+      border-radius: 10px;
+      box-shadow: 2px 2px 0px #111111;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.12s ease;
+    }
+    .tactile-btn:hover {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0px #111111;
+    }
+    .tactile-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0px 0px 0px #111111;
+    }
+
+    .tactile-pill {
+      border: 1.5px solid #111111;
+      border-radius: 9999px;
+      box-shadow: 2px 2px 0px #111111;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.12s ease;
+    }
+    .tactile-pill:hover {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0px #111111;
+    }
+    .tactile-pill:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0px 0px 0px #111111;
+    }
+
+    .tactile-tag {
+      border: 1.5px solid #111111;
+      border-radius: 9999px;
+    }
+
+    /* Tactile Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #EFECE6;
+      border: 1.5px solid #111111;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -6px;
+      background-color: #00D064;
+      height: 18px;
+      width: 18px;
+      border-radius: 50%;
+      border: 2px solid #111111;
+      box-shadow: 1.5px 1.5px 0px #111111;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background-color: #00B857;
+    }
+
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="bg-white border-b-2 border-ink sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-[10px] bg-tactile-green border-2 border-ink flex items-center justify-center" style="box-shadow: 2px 2px 0px #111111;">
+          <i data-lucide="trending-up" class="w-4 h-4 sm:w-5 sm:h-5 text-ink stroke-[2.5]"></i>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-lg sm:text-xl font-extrabold tracking-tight text-ink">PayScaleX</span>
+          <span class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider bg-tactile-gray text-ink tactile-tag">TACTILE • FY 2026–27</span>
+        </div>
+      </div>
+
+      <!-- Mode Toggle & Reset -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="bg-tactile-gray p-1 rounded-[12px] flex items-center border-2 border-ink" style="box-shadow: 2px 2px 0px #111111;" role="group" aria-label="Salary calculation mode">
+          <button id="mode-gross-btn" onclick="setCalculationMode('gross')" class="px-2.5 sm:px-3.5 py-1.5 rounded-[8px] text-xs font-extrabold transition-all bg-ink text-white">
+            Gross CTC
+          </button>
+          <button id="mode-net-btn" onclick="setCalculationMode('net')" class="px-2.5 sm:px-3.5 py-1.5 rounded-[8px] text-xs font-extrabold transition-all text-ink hover:bg-white/60 flex items-center gap-1">
+            <span>Est. In-Hand</span>
+            <span class="hidden sm:inline-block text-[9px] px-1.5 py-0.2 bg-tactile-mint text-ink border border-ink rounded-full font-extrabold">FY26-27</span>
+          </button>
+        </div>
+
+        <button onclick="resetToDefaults()" title="Reset to ₹5,80,000 & default hikes" class="px-2.5 sm:px-3 py-1.5 sm:py-2 bg-white hover:bg-tactile-gray text-xs font-extrabold text-ink tactile-btn flex items-center gap-1.5">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+          <span class="hidden sm:inline">Reset</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-6">
+
+    <!-- ===================================================================== -->
+    <!-- TOP COMPACT CONTROL & HIKE SELECTOR BAR (ABOVE THE FOLD)              -->
+    <!-- ===================================================================== -->
+    <section class="tactile-card p-4 sm:p-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-center">
+
+        <!-- Left (4 cols): Current Annual CTC Input -->
+        <div class="lg:col-span-4 lg:border-r-2 lg:border-dashed lg:border-dotgrid lg:pr-5">
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="base-ctc-input" class="text-xs font-extrabold uppercase tracking-wider text-tactile-muted">
+              1. Current Annual CTC
+            </label>
+            <span id="base-monthly-pill" class="text-[11px] font-extrabold px-2 py-0.5 bg-tactile-blueTint text-ink tactile-tag font-mono tabular-nums">
+              ₹48,333 / mo
+            </span>
+          </div>
+
+          <div class="relative flex items-center">
+            <span class="absolute left-3.5 text-base font-extrabold text-tactile-muted select-none">₹</span>
+            <input
+              id="base-ctc-input"
+              type="text"
+              inputmode="numeric"
+              value="5,80,000"
+              class="w-full pl-8 pr-20 py-2.5 text-lg sm:text-xl font-extrabold font-mono tabular-nums text-ink tactile-input"
+              aria-label="Current Annual CTC"
+            />
+            <span id="base-lpa-badge" class="absolute right-2.5 text-[11px] font-extrabold px-2 py-0.5 bg-tactile-blueTint text-ink border border-ink rounded-full">
+              5.80 LPA
+            </span>
+          </div>
+
+          <!-- Quick Base CTC Chips -->
+          <div class="flex items-center gap-1.5 mt-2.5 flex-wrap">
+            <span class="text-[11px] text-tactile-muted font-bold">Base:</span>
+            <button onclick="setBaseCTC(580000)" class="px-2.5 py-0.5 text-[11px] font-extrabold bg-tactile-blueTint text-ink tactile-pill">₹5.8L</button>
+            <button onclick="setBaseCTC(800000)" class="px-2.5 py-0.5 text-[11px] font-bold bg-tactile-gray text-ink tactile-pill">₹8L</button>
+            <button onclick="setBaseCTC(1200000)" class="px-2.5 py-0.5 text-[11px] font-bold bg-tactile-gray text-ink tactile-pill">₹12L</button>
+            <button onclick="setBaseCTC(1800000)" class="px-2.5 py-0.5 text-[11px] font-bold bg-tactile-gray text-ink tactile-pill">₹18L</button>
+          </div>
+        </div>
+
+        <!-- Right (8 cols): Interactive Hike Selector (Quick Pills + Slider + Bi-directional New CTC) -->
+        <div class="lg:col-span-8">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-ink flex items-center gap-1.5">
+              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+              <span>2. Select or Adjust Hike Percentage</span>
+            </span>
+
+            <!-- Benchmark Quick-Select Pills -->
+            <div id="quick-hike-pills" class="flex flex-wrap items-center gap-1.5">
+              <!-- Populated dynamically with 30%, 50%, 70%, 90%, 100% pills -->
+            </div>
+          </div>
+
+          <!-- Slider + Bi-directional Hike % & New CTC Inputs + Pin/Add Button -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center bg-canvas p-3 rounded-[12px] border-2 border-ink">
+            <!-- Hike Slider (5 cols) -->
+            <div class="sm:col-span-5">
+              <div class="flex justify-between text-[11px] font-bold text-tactile-muted mb-1">
+                <span>Slide Hike %</span>
+                <span id="slider-live-badge" class="font-mono font-extrabold text-ink bg-tactile-mint px-1.5 rounded border border-ink">30.00%</span>
+              </div>
+              <input
+                id="hike-slider"
+                type="range"
+                min="0"
+                max="150"
+                step="1"
+                value="30"
+                class="w-full"
+                aria-label="Hike Percentage Slider"
+              />
+              <div class="flex justify-between text-[10px] font-mono font-bold text-tactile-muted mt-1">
+                <span>0%</span>
+                <span>50%</span>
+                <span>100%</span>
+                <span>150%</span>
+              </div>
+            </div>
+
+            <!-- Exact Hike % Input (2 cols) -->
+            <div class="sm:col-span-2">
+              <label for="active-hike-input" class="block text-[10px] font-extrabold uppercase text-tactile-muted mb-1">Hike %</label>
+              <div class="relative flex items-center">
+                <input
+                  id="active-hike-input"
+                  type="number"
+                  step="0.01"
+                  value="30"
+                  class="w-full pl-2.5 pr-6 py-2 text-sm font-extrabold font-mono tabular-nums text-ink tactile-input"
+                />
+                <span class="absolute right-2 text-xs font-extrabold text-tactile-muted">%</span>
+              </div>
+            </div>
+
+            <!-- Bi-directional New Annual CTC Input (3 cols) -->
+            <div class="sm:col-span-3">
+              <label for="active-new-ctc-input" class="block text-[10px] font-extrabold uppercase text-tactile-muted mb-1">New Annual CTC</label>
+              <div class="relative flex items-center">
+                <span class="absolute left-2.5 text-xs font-extrabold text-tactile-muted">₹</span>
+                <input
+                  id="active-new-ctc-input"
+                  type="text"
+                  inputmode="numeric"
+                  value="7,54,000"
+                  class="w-full pl-6 pr-2.5 py-2 text-sm font-extrabold font-mono tabular-nums text-ink tactile-input"
+                />
+              </div>
+            </div>
+
+            <!-- Pin / Add to Comparison Button (2 cols) -->
+            <div class="sm:col-span-2 flex sm:items-end h-full">
+              <button
+                type="button"
+                onclick="pinCurrentCustomOffer()"
+                class="w-full py-2 px-2.5 bg-tactile-green hover:bg-tactile-greenHover text-ink text-xs font-extrabold tactile-btn flex items-center justify-center gap-1"
+                title="Save this custom hike percentage into the side-by-side comparison list"
+              >
+                <i data-lucide="plus" class="w-4 h-4 stroke-[3]"></i>
+                <span>Add Offer</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1 (IMMEDIATELY BELOW HIKE SELECTOR): SIDE-BY-SIDE COMPARISON  -->
+    <!-- ===================================================================== -->
+    <section id="side-by-side-section" class="space-y-4">
+
+      <!-- Section Header Bar -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2.5 py-1 rounded-[8px] bg-ink text-white text-xs font-extrabold tracking-wide border-2 border-ink">
+            SIDE-BY-SIDE
+          </span>
+          <h1 class="text-base sm:text-lg font-extrabold text-ink">
+            Current Package vs. Selected Hike (<span id="header-selected-hike" class="underline decoration-tactile-green decoration-4 underline-offset-2">30.00%</span>)
+          </h1>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="mode-indicator-label" class="text-xs font-bold text-tactile-muted">
+            Showing Gross CTC (Annual ÷ 12)
+          </span>
+          <button onclick="copySummaryTable()" class="px-3 py-1.5 text-xs font-extrabold bg-white hover:bg-tactile-gray text-ink tactile-btn flex items-center gap-1.5">
+            <i data-lucide="copy" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+            <span>Copy Summary</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- PART A: Direct 3-Card Side-by-Side Spotlight (Current vs Net Gain vs Selected Hike) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+
+        <!-- Column 1: CURRENT PACKAGE CARD (4 cols) -->
+        <div class="lg:col-span-4 tactile-card p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-tactile-muted flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-tactile-blue border border-ink"></span>
+                <span>Current Package</span>
+              </span>
+              <span class="px-2 py-0.5 text-[11px] font-extrabold bg-tactile-blueTint text-ink tactile-tag">Baseline</span>
+            </div>
+
+            <div class="p-3.5 rounded-[12px] bg-tactile-blueTint border-2 border-ink mb-3">
+              <p class="text-xs font-bold text-tactile-muted">Monthly (Before)</p>
+              <p id="sbs-current-monthly" class="text-2xl sm:text-3xl font-extrabold font-mono tabular-nums text-ink mt-0.5">
+                ₹48,333
+              </p>
+            </div>
+
+            <dl class="space-y-2 text-sm pt-1">
+              <div class="flex justify-between items-center py-1.5 border-b-2 border-dashed border-dotgrid">
+                <dt class="text-tactile-muted font-bold">Current Annual CTC</dt>
+                <dd id="sbs-current-annual" class="font-extrabold font-mono tabular-nums text-ink">₹5,80,000</dd>
+              </div>
+              <div class="flex justify-between items-center py-1">
+                <dt class="text-tactile-muted font-bold">Package Scale</dt>
+                <dd id="sbs-current-lpa" class="font-extrabold font-mono tabular-nums text-ink">5.80 LPA</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="mt-4 pt-3 border-t-2 border-ink/10 flex items-center justify-between text-xs font-bold text-tactile-muted">
+            <span>Reference Starting Point</span>
+            <span class="font-mono font-extrabold text-ink bg-tactile-gray px-1.5 py-0.5 rounded border border-ink">0.00% Hike</span>
+          </div>
+        </div>
+
+        <!-- Column 2: NET GAIN / DELTA BRIDGE CARD (3 cols) — Soft Mint Tint -->
+        <div class="lg:col-span-3 tactile-card-mint p-5 flex flex-col justify-between text-center">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider bg-tactile-green text-ink tactile-tag mb-3">
+              <span class="w-2 h-2 rounded-full bg-ink"></span>
+              <span>Net Hike Gain</span>
+            </span>
+
+            <div class="py-2">
+              <p class="text-xs font-bold text-tactile-muted">Monthly Increase</p>
+              <p id="sbs-delta-monthly" class="text-2xl sm:text-3xl font-extrabold font-mono tabular-nums text-ink mt-0.5">
+                +₹14,500
+              </p>
+            </div>
+
+            <div class="mt-2 pt-3 border-t-2 border-dashed border-ink/25 space-y-2">
+              <div>
+                <p class="text-[11px] font-bold text-tactile-muted">Absolute Annual Increase</p>
+                <p id="sbs-delta-annual" class="text-base sm:text-lg font-extrabold font-mono tabular-nums text-ink">
+                  +₹1,74,000
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-2.5 border-t-2 border-ink/15">
+            <span class="text-xs font-bold text-tactile-muted">Selected Hike: </span>
+            <span id="sbs-delta-pct" class="text-sm font-extrabold font-mono text-ink">30.00%</span>
+          </div>
+        </div>
+
+        <!-- Column 3: SELECTED NEW OFFER CARD (5 cols) — Warm Cream/Amber Tint -->
+        <div class="lg:col-span-5 tactile-card-cream p-5 flex flex-col justify-between relative">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span id="sbs-new-label" class="text-xs font-extrabold uppercase tracking-wider text-ink flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-tactile-amber border border-ink"></span>
+                <span>New Offer (30% Hike)</span>
+              </span>
+              <span id="sbs-new-hike-badge" class="px-2.5 py-0.5 text-xs font-extrabold font-mono bg-tactile-green text-ink tactile-tag">
+                +30.00%
+              </span>
+            </div>
+
+            <div class="p-3.5 rounded-[12px] bg-white border-2 border-ink mb-3 flex items-center justify-between" style="box-shadow: 2px 2px 0px #111111;">
+              <div>
+                <p class="text-xs font-bold text-tactile-muted">Monthly (After)</p>
+                <p id="sbs-new-monthly" class="text-2xl sm:text-3xl font-extrabold font-mono tabular-nums text-ink mt-0.5">
+                  ₹62,833
+                </p>
+              </div>
+              <div class="text-right">
+                <span class="inline-block px-2.5 py-1 bg-tactile-green text-ink text-xs font-extrabold font-mono tabular-nums border-2 border-ink rounded-[8px]" id="sbs-new-monthly-pill">
+                  +₹14,500/mo
+                </span>
+              </div>
+            </div>
+
+            <dl class="space-y-2 text-sm pt-1">
+              <div class="flex justify-between items-center py-1.5 border-b-2 border-dashed border-ink/20">
+                <dt class="text-tactile-muted font-bold">New Annual CTC</dt>
+                <dd id="sbs-new-annual" class="font-extrabold font-mono tabular-nums text-ink text-base">₹7,54,000</dd>
+              </div>
+              <div class="flex justify-between items-center py-1">
+                <dt class="text-tactile-muted font-bold">New Package Scale</dt>
+                <dd id="sbs-new-lpa" class="font-extrabold font-mono tabular-nums text-ink">7.54 LPA</dd>
+              </div>
+              <!-- In-Hand Tax Breakdown (shown when Est. In-Hand mode is active) -->
+              <div id="sbs-net-extra" class="hidden pt-2 mt-1 border-t-2 border-dashed border-ink/20 text-xs space-y-1">
+                <div class="flex justify-between text-tactile-muted font-bold">
+                  <span>Est. Income Tax (FY 26-27) + EPF/PT</span>
+                  <span id="sbs-new-deductions" class="font-mono font-extrabold text-tactile-coral">-₹24,000/yr</span>
+                </div>
+                <div class="flex justify-between font-extrabold text-ink">
+                  <span>Est. Annual Net In-Hand</span>
+                  <span id="sbs-new-net-annual" class="font-mono text-ink">₹7,30,000</span>
+                </div>
+              </div>
+            </dl>
+          </div>
+
+          <div class="mt-4 pt-3 border-t-2 border-ink/15 flex items-center justify-between text-[11px] font-bold text-tactile-muted">
+            <span id="sbs-footnote">*Gross CTC values (Annual ÷ 12)</span>
+            <button onclick="pinCurrentCustomOffer()" class="text-ink bg-white px-2.5 py-0.5 tactile-pill font-extrabold hover:bg-tactile-green">
+              Save to Matrix
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PART B: Multi-Offer Side-by-Side Comparison Matrix Table -->
+      <div class="tactile-card overflow-hidden">
+        <div class="px-4 sm:px-6 py-3.5 bg-tactile-gray border-b-2 border-ink flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-ink">All Offers Side-by-Side Comparison Matrix</h2>
+            <p class="text-xs font-semibold text-tactile-muted">Click any row to spotlight it above — pre-loaded with 30%, 50%, 70%, 90%, and 100% hikes</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="sortScenarios()" class="px-2.5 py-1.5 text-xs font-extrabold bg-white hover:bg-tactile-cream text-ink tactile-btn flex items-center gap-1">
+              <i data-lucide="arrow-up-down" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+              <span>Sort Hike %</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-canvas border-b-2 border-ink text-[11px] font-extrabold uppercase tracking-wider text-ink">
+                <th class="py-3 px-4 sm:px-6">Offer / Hike Tier</th>
+                <th class="py-3 px-4 text-right">New Annual CTC</th>
+                <th class="py-3 px-4 text-right">Monthly (Before)</th>
+                <th class="py-3 px-4 text-right">Monthly (After)</th>
+                <th class="py-3 px-4 text-right">Monthly Increase</th>
+                <th class="py-3 px-4 sm:px-6 text-center">Action</th>
+              </tr>
+            </thead>
+            <tbody id="comparison-table-body" class="divide-y-2 divide-dotgrid text-xs sm:text-sm">
+              <!-- Dynamically rendered offer comparison rows -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2 (BELOW SIDE-BY-SIDE COMPARISON): VISUALIZATIONS & CHARTS    -->
+    <!-- ===================================================================== -->
+    <section class="space-y-4 pt-2">
+      <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2.5 py-1 rounded-[8px] bg-tactile-mint text-ink border-2 border-ink text-xs font-extrabold tracking-wide" style="box-shadow: 2px 2px 0px #111111;">
+            VISUAL ANALYTICS
+          </span>
+          <h2 class="text-base sm:text-lg font-extrabold text-ink">Compensation Growth & Package Split Charts</h2>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Chart 1: Monthly Compensation Comparison (6 cols) -->
+        <div class="lg:col-span-6 tactile-card p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-sm font-extrabold text-ink">Monthly Salary Comparison (Before vs. After)</h3>
+              <p class="text-xs font-semibold text-tactile-muted">Grouped comparison across all saved hike tiers</p>
+            </div>
+            <div class="flex items-center gap-2.5 text-[11px] font-extrabold text-ink">
+              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-[3px] bg-tactile-blue border border-ink"></span>Before</span>
+              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-[3px] bg-tactile-green border border-ink"></span>After</span>
+              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-[3px] bg-tactile-amber border border-ink"></span>Gain</span>
+            </div>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="monthlyComparisonChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 2: Annual CTC & Hike % Trajectory (3 cols) -->
+        <div class="lg:col-span-3 tactile-card p-5">
+          <div class="mb-3">
+            <h3 class="text-sm font-extrabold text-ink">Annual CTC & Hike %</h3>
+            <p class="text-xs font-semibold text-tactile-muted">Annual CTC vs. Hike % curve</p>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="annualTrajectoryChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 3: Selected Offer Package Breakdown Donut (3 cols) -->
+        <div class="lg:col-span-3 tactile-card p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm font-extrabold text-ink">Selected Offer Split</h3>
+              <p id="donut-subtitle" class="text-xs font-semibold text-tactile-muted">Base CTC vs. Hike Gain</p>
+            </div>
+            <span id="donut-total-badge" class="text-[11px] font-extrabold font-mono px-2 py-0.5 bg-tactile-cream text-ink tactile-tag">7.54 LPA</span>
+          </div>
+          <div class="relative h-64 w-full flex items-center justify-center">
+            <canvas id="compositionDonutChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t-2 border-ink mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-bold text-tactile-muted">
+      <span>
+        Made by
+        <a
+          href="https://www.linkedin.com/in/rohan-aditya-thirumala-6b8228264/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-extrabold text-ink underline underline-offset-[3px] decoration-2 decoration-tactile-green hover:bg-tactile-green hover:no-underline px-1 py-0.5 rounded transition-colors"
+        >Rohan Aditya</a>
+        <span class="hidden sm:inline text-tactile-muted/70"> • PayScaleX</span>
+      </span>
+      <span class="px-2.5 py-1 bg-tactile-gray text-ink tactile-tag">₹ Lakhs / Crores • FY 2026–27 New Tax Regime Ready</span>
+    </div>
+  </footer>
+
+  <!-- Application Script -->
+  <script>
+    // =========================================================================
+    // 1. STATE & BENCHMARK PRESETS (MATCHING USER SCREENSHOTS)
+    // =========================================================================
+    const DEFAULT_BASE_CTC = 580000;
+
+    const DEFAULT_SCENARIOS = [
+      { id: 'sc-30', label: '30% Hike', hikePct: 30 },
+      { id: 'sc-50', label: '50% Hike', hikePct: 50 },
+      { id: 'sc-70', label: '70% Hike', hikePct: 70 },
+      { id: 'sc-90', label: '90% Hike', hikePct: 90 },
+      { id: 'sc-100', label: '100% Hike', hikePct: 100 },
+    ];
+
+    let state = {
+      baseCTC: DEFAULT_BASE_CTC,
+      scenarios: JSON.parse(JSON.stringify(DEFAULT_SCENARIOS)),
+      activeHikePct: 30,
+      activeLabel: '30% Hike',
+      selectedScenarioId: 'sc-30',
+      mode: 'gross',              // 'gross' | 'net'
+      sortAsc: true
+    };
+
+    let monthlyChart = null;
+    let trajectoryChart = null;
+    let donutChart = null;
+
+    // =========================================================================
+    // 2. INDIAN CURRENCY & FY 2026-27 TAX / IN-HAND CALCULATIONS
+    // =========================================================================
+    function formatINR(amount, includePlus = false) {
+      const rounded = Math.round(amount);
+      const absVal = Math.abs(rounded);
+      const formatted = absVal.toLocaleString('en-IN');
+      if (rounded < 0) return `-₹${formatted}`;
+      return `${includePlus && rounded > 0 ? '+' : ''}₹${formatted}`;
+    }
+
+    function formatLPA(amount) {
+      return `${(amount / 100000).toFixed(2)} LPA`;
+    }
+
+    function parseFormattedNumber(str) {
+      if (typeof str === 'number') return str;
+      const cleaned = String(str).replace(/[^0-9.]/g, '');
+      const val = parseFloat(cleaned);
+      return isNaN(val) ? 0 : val;
+    }
+
+    /**
+     * FY 2026-27 New Tax Regime In-Hand Estimator
+     * - ₹75,000 Standard Deduction
+     * - Zero tax up to ₹12,00,000 taxable income (₹12.75L gross) via Sec 87A rebate
+     * - Standard EPF (₹1,800/mo) + Prof Tax (₹200/mo) = ₹24,000/yr
+     */
+    function calculateNetTakeHome(annualCTC) {
+      if (annualCTC <= 0) {
+        return { annualNet: 0, monthlyNet: 0, annualTax: 0, annualDeductions: 0 };
+      }
+
+      const stdDeduction = 75000;
+      const taxableIncome = Math.max(0, annualCTC - stdDeduction);
+      let tax = 0;
+
+      if (taxableIncome > 1200000) {
+        const slabs = [
+          { limit: 400000, rate: 0 },
+          { limit: 800000, rate: 0.05 },
+          { limit: 1200000, rate: 0.10 },
+          { limit: 1600000, rate: 0.15 },
+          { limit: 2000000, rate: 0.20 },
+          { limit: 2400000, rate: 0.25 },
+          { limit: Infinity, rate: 0.30 }
+        ];
+        let prevLimit = 0;
+        for (const slab of slabs) {
+          if (taxableIncome > prevLimit) {
+            const taxableInSlab = Math.min(taxableIncome, slab.limit) - prevLimit;
+            tax += taxableInSlab * slab.rate;
+            prevLimit = slab.limit;
+          } else {
+            break;
+          }
+        }
+        const excessOver12L = taxableIncome - 1200000;
+        if (tax > excessOver12L) {
+          tax = excessOver12L;
+        }
+      }
+
+      const cess = tax * 0.04;
+      const annualTax = Math.round(tax + cess);
+      const annualStatutory = annualCTC >= 300000 ? 24000 : Math.round(annualCTC * 0.05);
+      const annualNet = Math.max(0, annualCTC - annualTax - annualStatutory);
+      const monthlyNet = Math.round(annualNet / 12);
+
+      return { annualNet, monthlyNet, annualTax, annualDeductions: annualStatutory };
+    }
+
+    function computeMetricsForHike(hikePct, label = '', id = null) {
+      const baseAnnual = state.baseCTC;
+      const newAnnual = Math.round(baseAnnual * (1 + hikePct / 100));
+      const annualGain = newAnnual - baseAnnual;
+
+      const grossMonthlyBefore = Math.round(baseAnnual / 12);
+      const grossMonthlyAfter = Math.round(newAnnual / 12);
+      const grossMonthlyGain = grossMonthlyAfter - grossMonthlyBefore;
+
+      const baseNetObj = calculateNetTakeHome(baseAnnual);
+      const newNetObj = calculateNetTakeHome(newAnnual);
+      const netMonthlyGain = newNetObj.monthlyNet - baseNetObj.monthlyNet;
+      const netAnnualGain = newNetObj.annualNet - baseNetObj.annualNet;
+
+      const isNet = state.mode === 'net';
+
+      return {
+        id,
+        label: label || `${Number(hikePct.toFixed(1))}% Hike`,
+        hikePct,
+        baseAnnual,
+        newAnnual,
+        annualGain,
+        grossMonthlyBefore,
+        grossMonthlyAfter,
+        grossMonthlyGain,
+        displayMonthlyBefore: isNet ? baseNetObj.monthlyNet : grossMonthlyBefore,
+        displayMonthlyAfter: isNet ? newNetObj.monthlyNet : grossMonthlyAfter,
+        displayMonthlyGain: isNet ? netMonthlyGain : grossMonthlyGain,
+        displayAnnualBefore: isNet ? baseNetObj.annualNet : baseAnnual,
+        displayAnnualAfter: isNet ? newNetObj.annualNet : newAnnual,
+        displayAnnualGain: isNet ? netAnnualGain : annualGain,
+        annualTax: newNetObj.annualTax,
+        annualDeductions: newNetObj.annualDeductions,
+        annualNet: newNetObj.annualNet
+      };
+    }
+
+    // =========================================================================
+    // 3. UI RENDERING
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass = type === 'success'
+        ? 'bg-tactile-green text-ink'
+        : type === 'error'
+          ? 'bg-tactile-coral text-white'
+          : 'bg-ink text-white';
+
+      toast.className = `${bgClass} px-4 py-2.5 rounded-[10px] border-2 border-ink text-xs font-extrabold flex items-center gap-2 transform transition-all duration-200 translate-y-2 opacity-0`;
+      toast.style.boxShadow = '3px 3px 0px #111111';
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 250);
+      }, 2400);
+    }
+
+    function renderAll() {
+      const isNet = state.mode === 'net';
+
+      // 1. Update Top Base CTC Badges
+      const baseMonthlyDisplay = isNet
+        ? calculateNetTakeHome(state.baseCTC).monthlyNet
+        : Math.round(state.baseCTC / 12);
+
+      document.getElementById('base-monthly-pill').textContent = `${formatINR(baseMonthlyDisplay)} / mo`;
+      document.getElementById('base-lpa-badge').textContent = formatLPA(state.baseCTC);
+
+      // 2. Render Quick Hike Pills in Top Selector
+      renderQuickHikePills();
+
+      // 3. Compute Active Hike Metrics & Render Side-by-Side Cards Immediately
+      const activeMetric = computeMetricsForHike(
+        state.activeHikePct,
+        state.activeLabel,
+        state.selectedScenarioId
+      );
+      renderSideBySideCards(activeMetric);
+
+      // 4. Compute All Saved Scenarios & Render Side-by-Side Comparison Matrix
+      const computedList = state.scenarios.map(s => computeMetricsForHike(s.hikePct, s.label, s.id));
+      renderComparisonTable(computedList);
+
+      // 5. Update Visualizations Below
+      updateCharts(computedList, activeMetric);
+
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    }
+
+    function renderQuickHikePills() {
+      const container = document.getElementById('quick-hike-pills');
+      container.innerHTML = state.scenarios.map(sc => {
+        const isSelected = Math.abs(state.activeHikePct - sc.hikePct) < 0.01 && state.selectedScenarioId === sc.id;
+        return `
+          <button
+            type="button"
+            onclick="selectPresetScenario('${sc.id}')"
+            class="px-2.5 py-1 text-xs font-extrabold font-mono tactile-pill ${
+              isSelected
+                ? 'bg-tactile-green text-ink'
+                : 'bg-white text-ink hover:bg-tactile-cream'
+            }"
+          >
+            ${Number(sc.hikePct.toFixed(1))}%
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderSideBySideCards(metric) {
+      const isNet = state.mode === 'net';
+
+      document.getElementById('header-selected-hike').textContent = `${metric.hikePct.toFixed(2)}%`;
+      document.getElementById('mode-indicator-label').textContent = isNet
+        ? 'Showing Estimated Net In-Hand (FY 2026–27 New Regime)'
+        : 'Showing Gross CTC (Annual ÷ 12)';
+
+      // Left Card: Current Package
+      document.getElementById('sbs-current-monthly').textContent = formatINR(metric.displayMonthlyBefore);
+      document.getElementById('sbs-current-annual').textContent = formatINR(metric.baseAnnual);
+      document.getElementById('sbs-current-lpa').textContent = formatLPA(metric.baseAnnual);
+
+      // Center Card: Net Hike Gain Bridge
+      document.getElementById('sbs-delta-monthly').textContent = formatINR(metric.displayMonthlyGain, true);
+      document.getElementById('sbs-delta-annual').textContent = formatINR(metric.annualGain, true);
+      document.getElementById('sbs-delta-pct').textContent = `${metric.hikePct.toFixed(2)}%`;
+
+      // Right Card: Selected New Offer
+      document.getElementById('sbs-new-label').innerHTML = `
+        <span class="w-2.5 h-2.5 rounded-full bg-tactile-amber border border-ink"></span>
+        <span>New Offer (${escapeHTML(metric.label)})</span>
+      `;
+      document.getElementById('sbs-new-hike-badge').textContent = `+${metric.hikePct.toFixed(2)}%`;
+      document.getElementById('sbs-new-monthly').textContent = formatINR(metric.displayMonthlyAfter);
+      document.getElementById('sbs-new-monthly-pill').textContent = `${formatINR(metric.displayMonthlyGain, true)}/mo`;
+      document.getElementById('sbs-new-annual').textContent = formatINR(metric.newAnnual);
+      document.getElementById('sbs-new-lpa').textContent = formatLPA(metric.newAnnual);
+
+      const netExtraEl = document.getElementById('sbs-net-extra');
+      const footnoteEl = document.getElementById('sbs-footnote');
+      if (isNet) {
+        netExtraEl.classList.remove('hidden');
+        const totalDed = metric.annualTax + metric.annualDeductions;
+        document.getElementById('sbs-new-deductions').textContent = `-${formatINR(totalDed)}/yr`;
+        document.getElementById('sbs-new-net-annual').textContent = formatINR(metric.annualNet);
+        footnoteEl.textContent = '*Includes ₹75k Std Deduction, FY 26-27 Tax & ₹24k/yr EPF+PT';
+      } else {
+        netExtraEl.classList.add('hidden');
+        footnoteEl.textContent = '*Gross CTC values (Annual ÷ 12)';
+      }
+    }
+
+    function renderComparisonTable(computedList) {
+      const tbody = document.getElementById('comparison-table-body');
+      tbody.innerHTML = computedList.map(item => {
+        const isHighlighted = item.id === state.selectedScenarioId || Math.abs(item.hikePct - state.activeHikePct) < 0.01;
+        return `
+          <tr
+            onclick="selectPresetScenario('${item.id}')"
+            class="cursor-pointer transition-colors ${
+              isHighlighted
+                ? 'bg-tactile-cream hover:bg-tactile-cream border-l-[6px] border-l-tactile-amber'
+                : 'bg-white hover:bg-tactile-mint/60 border-l-[6px] border-l-transparent'
+            }"
+          >
+            <td class="py-3.5 px-4 sm:px-6 font-extrabold text-ink flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full border border-ink ${isHighlighted ? 'bg-tactile-green' : 'bg-tactile-gray'}"></span>
+              <span>${escapeHTML(item.label)}</span>
+              ${isHighlighted ? '<span class="text-[10px] font-extrabold uppercase px-2 py-0.5 bg-tactile-green text-ink tactile-tag">Selected</span>' : ''}
+            </td>
+            <td class="py-3.5 px-4 text-right font-mono tabular-nums font-extrabold text-ink">
+              ${formatINR(item.newAnnual)}
+            </td>
+            <td class="py-3.5 px-4 text-right font-mono tabular-nums font-bold text-tactile-muted">
+              ${formatINR(item.displayMonthlyBefore)}
+            </td>
+            <td class="py-3.5 px-4 text-right font-mono tabular-nums font-extrabold text-ink">
+              ${formatINR(item.displayMonthlyAfter)}
+            </td>
+            <td class="py-3.5 px-4 text-right font-mono tabular-nums font-extrabold text-ink">
+              <span class="inline-block px-2 py-0.5 bg-tactile-mint border border-ink rounded-full text-xs">
+                ${formatINR(item.displayMonthlyGain, true)}
+              </span>
+            </td>
+            <td class="py-3.5 px-4 sm:px-6 text-center">
+              ${
+                computedList.length > 1
+                  ? `<button
+                      onclick="event.stopPropagation(); removeScenario('${item.id}')"
+                      class="text-xs font-extrabold text-tactile-coral bg-tactile-coralTint hover:bg-tactile-coral hover:text-white px-2.5 py-1 tactile-pill"
+                      title="Remove offer"
+                    >
+                      Remove
+                    </button>`
+                  : '<span class="text-xs font-bold text-tactile-muted">—</span>'
+              }
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 4. CHART.JS VISUALIZATIONS (NEO-BRUTALIST STYLING)
+    // =========================================================================
+    function updateCharts(computedList, activeMetric) {
+      const labels = computedList.map(c => c.label);
+      const beforeMonthlyData = computedList.map(c => c.displayMonthlyBefore);
+      const afterMonthlyData = computedList.map(c => c.displayMonthlyAfter);
+      const gainMonthlyData = computedList.map(c => c.displayMonthlyGain);
+
+      const newAnnualData = computedList.map(c => c.newAnnual);
+      const hikePctData = computedList.map(c => Number(c.hikePct.toFixed(2)));
+
+      Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+      Chart.defaults.color = '#111111';
+
+      // Chart 1: Monthly Compensation Comparison
+      const ctxMonthly = document.getElementById('monthlyComparisonChart').getContext('2d');
+      if (monthlyChart) monthlyChart.destroy();
+
+      monthlyChart = new Chart(ctxMonthly, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Monthly (Before)',
+              data: beforeMonthlyData,
+              backgroundColor: '#2563EB',
+              borderColor: '#111111',
+              borderWidth: 1.5,
+              borderRadius: 4,
+              barPercentage: 0.75,
+              categoryPercentage: 0.72
+            },
+            {
+              label: 'Monthly (After)',
+              data: afterMonthlyData,
+              backgroundColor: '#00D064',
+              borderColor: '#111111',
+              borderWidth: 1.5,
+              borderRadius: 4,
+              barPercentage: 0.75,
+              categoryPercentage: 0.72
+            },
+            {
+              label: 'Monthly Increase',
+              data: gainMonthlyData,
+              backgroundColor: '#F5A623',
+              borderColor: '#111111',
+              borderWidth: 1.5,
+              borderRadius: 4,
+              barPercentage: 0.75,
+              categoryPercentage: 0.72
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#111111',
+              titleColor: '#FFFFFF',
+              bodyColor: '#FFFFFF',
+              padding: 10,
+              cornerRadius: 8,
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${formatINR(ctx.raw)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              border: { color: '#111111', width: 1.5 },
+              ticks: { font: { weight: '800', size: 11 }, color: '#111111' }
+            },
+            y: {
+              beginAtZero: true,
+              border: { color: '#111111', width: 1.5 },
+              grid: { color: '#E5E2D9' },
+              ticks: {
+                font: { family: "'JetBrains Mono', monospace", size: 10, weight: '700' },
+                color: '#555555',
+                callback: (val) => '₹' + (val / 1000).toFixed(0) + 'k'
+              }
+            }
+          }
+        }
+      });
+
+      // Chart 2: Annual CTC & Hike % Combo
+      const ctxTrajectory = document.getElementById('annualTrajectoryChart').getContext('2d');
+      if (trajectoryChart) trajectoryChart.destroy();
+
+      trajectoryChart = new Chart(ctxTrajectory, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              type: 'line',
+              label: 'Hike %',
+              data: hikePctData,
+              borderColor: '#111111',
+              backgroundColor: '#111111',
+              borderWidth: 2.5,
+              pointRadius: 4,
+              pointBackgroundColor: '#FFFFFF',
+              pointBorderColor: '#111111',
+              pointBorderWidth: 2,
+              tension: 0.25,
+              yAxisID: 'y1'
+            },
+            {
+              type: 'bar',
+              label: 'New Annual CTC',
+              data: newAnnualData,
+              backgroundColor: computedList.map(c =>
+                Math.abs(c.hikePct - state.activeHikePct) < 0.01 ? '#F5A623' : '#00D064'
+              ),
+              borderColor: '#111111',
+              borderWidth: 1.5,
+              borderRadius: 4,
+              barThickness: 20,
+              yAxisID: 'y'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#111111',
+              padding: 10,
+              cornerRadius: 8,
+              callbacks: {
+                label: (ctx) => ctx.dataset.yAxisID === 'y1'
+                  ? `Hike: ${ctx.raw}%`
+                  : `New CTC: ${formatINR(ctx.raw)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              border: { color: '#111111', width: 1.5 },
+              ticks: { font: { size: 10, weight: '800' }, color: '#111111' }
+            },
+            y: {
+              beginAtZero: true,
+              border: { color: '#111111', width: 1.5 },
+              grid: { color: '#E5E2D9' },
+              ticks: {
+                font: { family: "'JetBrains Mono', monospace", size: 10, weight: '700' },
+                color: '#555555',
+                callback: (val) => '₹' + (val / 100000).toFixed(1) + 'L'
+              }
+            },
+            y1: {
+              position: 'right',
+              beginAtZero: true,
+              grid: { drawOnChartArea: false },
+              border: { display: false },
+              ticks: {
+                font: { family: "'JetBrains Mono', monospace", size: 10, weight: '800' },
+                color: '#111111',
+                callback: (val) => val + '%'
+              }
+            }
+          }
+        }
+      });
+
+      // Chart 3: Selected Offer Split Donut
+      const ctxDonut = document.getElementById('compositionDonutChart').getContext('2d');
+      if (donutChart) donutChart.destroy();
+
+      document.getElementById('donut-total-badge').textContent = formatLPA(activeMetric.newAnnual);
+      const isNet = state.mode === 'net';
+
+      let donutLabels, donutValues, donutColors;
+      if (isNet) {
+        document.getElementById('donut-subtitle').textContent = 'Net In-Hand vs. Tax/EPF';
+        const baseNet = calculateNetTakeHome(activeMetric.baseAnnual).annualNet;
+        const netGain = Math.max(0, activeMetric.annualNet - baseNet);
+        donutLabels = ['Base Net', 'Net Gain', 'Income Tax', 'EPF + PT'];
+        donutValues = [baseNet, netGain, activeMetric.annualTax, activeMetric.annualDeductions];
+        donutColors = ['#2563EB', '#00D064', '#EE4B2B', '#F5A623'];
+      } else {
+        document.getElementById('donut-subtitle').textContent = 'Base CTC vs. Hike Gain';
+        donutLabels = ['Base Annual CTC', 'Absolute Hike Gain'];
+        donutValues = [activeMetric.baseAnnual, Math.max(0, activeMetric.annualGain)];
+        donutColors = ['#2563EB', '#00D064'];
+      }
+
+      donutChart = new Chart(ctxDonut, {
+        type: 'doughnut',
+        data: {
+          labels: donutLabels,
+          datasets: [{
+            data: donutValues,
+            backgroundColor: donutColors,
+            borderWidth: 2,
+            borderColor: '#111111'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { boxWidth: 11, padding: 8, color: '#111111', font: { size: 10, weight: '800' } }
+            },
+            tooltip: {
+              backgroundColor: '#111111',
+              padding: 10,
+              cornerRadius: 8,
+              callbacks: {
+                label: (ctx) => `${ctx.label}: ${formatINR(ctx.raw)}`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 5. INTERACTIVE CONTROLS & SYNC LOGIC
+    // =========================================================================
+    function applyCurrentSort() {
+      state.scenarios.sort((a, b) => state.sortAsc ? a.hikePct - b.hikePct : b.hikePct - a.hikePct);
+    }
+
+    const baseInputEl = document.getElementById('base-ctc-input');
+    const hikeSliderEl = document.getElementById('hike-slider');
+    const activeHikeInputEl = document.getElementById('active-hike-input');
+    const activeNewCtcInputEl = document.getElementById('active-new-ctc-input');
+    const sliderLiveBadgeEl = document.getElementById('slider-live-badge');
+
+    function syncInputsFromActiveHike() {
+      const hike = state.activeHikePct;
+      const newCtc = Math.round(state.baseCTC * (1 + hike / 100));
+
+      activeHikeInputEl.value = Number(hike.toFixed(2));
+      hikeSliderEl.value = Math.min(150, Math.max(0, hike));
+      sliderLiveBadgeEl.textContent = `${hike.toFixed(2)}%`;
+      activeNewCtcInputEl.value = newCtc.toLocaleString('en-IN');
+    }
+
+    baseInputEl.addEventListener('input', (e) => {
+      state.baseCTC = Math.max(0, parseFormattedNumber(e.target.value));
+      syncInputsFromActiveHike();
+      renderAll();
+    });
+
+    baseInputEl.addEventListener('blur', (e) => {
+      if (state.baseCTC < 10000) state.baseCTC = 10000;
+      e.target.value = state.baseCTC.toLocaleString('en-IN');
+      syncInputsFromActiveHike();
+      renderAll();
+    });
+
+    function setBaseCTC(amount) {
+      state.baseCTC = amount;
+      baseInputEl.value = amount.toLocaleString('en-IN');
+      syncInputsFromActiveHike();
+      renderAll();
+      showToast(`Current Annual CTC set to ${formatINR(amount)}`);
+    }
+
+    hikeSliderEl.addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value) || 0;
+      state.activeHikePct = val;
+      const matchingPreset = state.scenarios.find(s => Math.abs(s.hikePct - val) < 0.01);
+      state.selectedScenarioId = matchingPreset ? matchingPreset.id : null;
+      state.activeLabel = matchingPreset ? matchingPreset.label : `${val.toFixed(1)}% Custom Hike`;
+
+      syncInputsFromActiveHike();
+      renderAll();
+    });
+
+    activeHikeInputEl.addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value);
+      if (isNaN(val)) return;
+      state.activeHikePct = val;
+      const matchingPreset = state.scenarios.find(s => Math.abs(s.hikePct - val) < 0.01);
+      state.selectedScenarioId = matchingPreset ? matchingPreset.id : null;
+      state.activeLabel = matchingPreset ? matchingPreset.label : `${Number(val.toFixed(2))}% Custom Hike`;
+
+      hikeSliderEl.value = Math.min(150, Math.max(0, val));
+      sliderLiveBadgeEl.textContent = `${val.toFixed(2)}%`;
+      const newCtc = Math.round(state.baseCTC * (1 + val / 100));
+      activeNewCtcInputEl.value = newCtc.toLocaleString('en-IN');
+      renderAll();
+    });
+
+    activeNewCtcInputEl.addEventListener('input', (e) => {
+      const targetCtc = parseFormattedNumber(e.target.value);
+      if (state.baseCTC > 0) {
+        const calcHike = ((targetCtc - state.baseCTC) / state.baseCTC) * 100;
+        state.activeHikePct = calcHike;
+        const matchingPreset = state.scenarios.find(s => Math.abs(s.hikePct - calcHike) < 0.05);
+        state.selectedScenarioId = matchingPreset ? matchingPreset.id : null;
+        state.activeLabel = matchingPreset ? matchingPreset.label : `${Number(calcHike.toFixed(2))}% Custom Hike`;
+
+        activeHikeInputEl.value = Number(calcHike.toFixed(2));
+        hikeSliderEl.value = Math.min(150, Math.max(0, calcHike));
+        sliderLiveBadgeEl.textContent = `${calcHike.toFixed(2)}%`;
+        renderAll();
+      }
+    });
+
+    activeNewCtcInputEl.addEventListener('blur', (e) => {
+      const val = parseFormattedNumber(e.target.value);
+      e.target.value = Math.round(val).toLocaleString('en-IN');
+    });
+
+    function selectPresetScenario(id) {
+      const found = state.scenarios.find(s => s.id === id);
+      if (!found) return;
+
+      state.selectedScenarioId = found.id;
+      state.activeHikePct = found.hikePct;
+      state.activeLabel = found.label;
+
+      syncInputsFromActiveHike();
+      renderAll();
+    }
+
+    function pinCurrentCustomOffer() {
+      const hikeVal = Number(state.activeHikePct.toFixed(2));
+      const existing = state.scenarios.find(s => Math.abs(s.hikePct - hikeVal) < 0.01);
+      if (existing) {
+        selectPresetScenario(existing.id);
+        showToast(`${existing.label} is already in the comparison table`);
+        return;
+      }
+
+      const newId = 'sc-' + Date.now();
+      const label = `${hikeVal}% Hike`;
+      state.scenarios.push({ id: newId, label, hikePct: hikeVal });
+      state.sortAsc = true;
+      applyCurrentSort();
+      state.selectedScenarioId = newId;
+      state.activeLabel = label;
+
+      renderAll();
+      showToast(`Added ${label} to side-by-side comparison`, 'success');
+    }
+
+    function removeScenario(id) {
+      if (state.scenarios.length <= 1) {
+        showToast('At least one offer must remain.', 'error');
+        return;
+      }
+      state.scenarios = state.scenarios.filter(s => s.id !== id);
+      if (state.selectedScenarioId === id) {
+        selectPresetScenario(state.scenarios[0].id);
+      } else {
+        renderAll();
+      }
+      showToast('Offer removed from comparison');
+    }
+
+    function setCalculationMode(mode) {
+      state.mode = mode;
+      const grossBtn = document.getElementById('mode-gross-btn');
+      const netBtn = document.getElementById('mode-net-btn');
+
+      if (mode === 'gross') {
+        grossBtn.className = 'px-2.5 sm:px-3.5 py-1.5 rounded-[8px] text-xs font-extrabold transition-all bg-ink text-white';
+        netBtn.className = 'px-2.5 sm:px-3.5 py-1.5 rounded-[8px] text-xs font-extrabold transition-all text-ink hover:bg-white/60 flex items-center gap-1';
+      } else {
+        netBtn.className = 'px-2.5 sm:px-3.5 py-1.5 rounded-[8px] text-xs font-extrabold transition-all bg-ink text-white flex items-center gap-1';
+        grossBtn.className = 'px-2.5 sm:px-3.5 py-1.5 rounded-[8px] text-xs font-extrabold transition-all text-ink hover:bg-white/60';
+      }
+
+      renderAll();
+      showToast(mode === 'net' ? 'Switched to Estimated In-Hand (FY 2026-27)' : 'Switched to Gross CTC');
+    }
+
+    function sortScenarios() {
+      state.sortAsc = !state.sortAsc;
+      applyCurrentSort();
+      renderAll();
+    }
+
+    function resetToDefaults() {
+      state.baseCTC = DEFAULT_BASE_CTC;
+      state.scenarios = JSON.parse(JSON.stringify(DEFAULT_SCENARIOS));
+      state.sortAsc = true;
+      applyCurrentSort();
+      state.activeHikePct = 30;
+      state.activeLabel = '30% Hike';
+      state.selectedScenarioId = 'sc-30';
+      state.mode = 'gross';
+
+      baseInputEl.value = DEFAULT_BASE_CTC.toLocaleString('en-IN');
+      syncInputsFromActiveHike();
+      setCalculationMode('gross');
+      showToast('Reset to ₹5,80,000 & default hike offers', 'success');
+    }
+
+    function copySummaryTable() {
+      const computedList = state.scenarios.map(s => computeMetricsForHike(s.hikePct, s.label, s.id));
+      const lines = [
+        `Side-by-Side Salary Comparison (Mode: ${state.mode.toUpperCase()})`,
+        '------------------------------------------------------------------------------',
+        ...computedList.map(m =>
+          `${m.label}: New Annual CTC ${formatINR(m.newAnnual)} | Monthly ${formatINR(m.displayMonthlyBefore)} -> ${formatINR(m.displayMonthlyAfter)} (${formatINR(m.displayMonthlyGain, true)}/mo)`
+        )
+      ];
+
+      const textarea = document.createElement('textarea');
+      textarea.value = lines.join('\n');
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Side-by-side comparison copied to clipboard!', 'success');
+      } catch (err) {
+        showToast('Could not copy summary', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      state.sortAsc = true;
+      applyCurrentSort();
+      syncInputsFromActiveHike();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
