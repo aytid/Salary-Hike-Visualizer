@@ -196,16 +196,6 @@
 
       <!-- Mode Toggle & Reset -->
       <div class="flex items-center gap-2 sm:gap-3">
-        <div class="bg-tactile-gray p-1 rounded-[12px] flex items-center border-2 border-ink" style="box-shadow: 2px 2px 0px #111111;" role="group" aria-label="Salary calculation mode">
-          <button id="mode-gross-btn" onclick="setCalculationMode('gross')" class="px-2.5 sm:px-3.5 py-1.5 rounded-[8px] text-xs font-extrabold transition-all bg-ink text-white">
-            Gross CTC
-          </button>
-          <button id="mode-net-btn" onclick="setCalculationMode('net')" class="px-2.5 sm:px-3.5 py-1.5 rounded-[8px] text-xs font-extrabold transition-all text-ink hover:bg-white/60 flex items-center gap-1">
-            <span>Est. In-Hand</span>
-            <span class="hidden sm:inline-block text-[9px] px-1.5 py-0.2 bg-tactile-mint text-ink border border-ink rounded-full font-extrabold">FY26-27</span>
-          </button>
-        </div>
-
         <button onclick="resetToDefaults()" title="Reset to ₹5,80,000 & default hikes" class="px-2.5 sm:px-3 py-1.5 sm:py-2 bg-white hover:bg-tactile-gray text-xs font-extrabold text-ink tactile-btn flex items-center gap-1.5">
           <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 stroke-[2.5]"></i>
           <span class="hidden sm:inline">Reset</span>
@@ -216,6 +206,30 @@
 
   <!-- Main Workspace -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-6 overflow-x-hidden">
+
+    <!-- ===================================================================== -->
+    <!-- MODE TABS: GROSS CTC VS EST. IN-HAND (DIRECTLY AFTER HEADER)          -->
+    <!-- ===================================================================== -->
+    <nav aria-label="Salary calculation mode" class="grid grid-cols-2 gap-2.5 sm:gap-3 bg-tactile-gray p-1.5 rounded-[14px] border-2 border-ink" style="box-shadow: 3px 3px 0px #111111;">
+      <button
+        id="mode-gross-btn"
+        onclick="setCalculationMode('gross')"
+        class="py-2.5 px-3 rounded-[10px] text-xs sm:text-sm font-extrabold transition-all bg-ink text-white border-2 border-ink flex items-center justify-center gap-2"
+      >
+        <i data-lucide="wallet" class="w-4 h-4 stroke-[2.5]"></i>
+        <span>Gross CTC</span>
+        <span class="hidden sm:inline-block text-[10px] px-1.5 py-0.5 bg-white/15 text-white rounded-full font-mono">÷ 12</span>
+      </button>
+      <button
+        id="mode-net-btn"
+        onclick="setCalculationMode('net')"
+        class="py-2.5 px-3 rounded-[10px] text-xs sm:text-sm font-extrabold transition-all text-ink hover:bg-white/70 border-2 border-transparent flex items-center justify-center gap-2"
+      >
+        <i data-lucide="banknote" class="w-4 h-4 stroke-[2.5]"></i>
+        <span>Est. In-Hand</span>
+        <span class="text-[10px] px-1.5 py-0.5 bg-tactile-mint text-ink border border-ink rounded-full font-mono font-extrabold">÷ 14</span>
+      </button>
+    </nav>
 
     <!-- ===================================================================== -->
     <!-- 1. HERO KPI TILES (FRONT & CENTER FOR MOBILE-FIRST SCANNABILITY)      -->
@@ -281,7 +295,7 @@
               1. Current Annual CTC
             </label>
             <span id="base-monthly-pill" class="text-[11px] font-extrabold px-2 py-0.5 bg-tactile-blueTint text-ink tactile-tag font-mono tabular-nums">
-              ₹48,333 / mo
+              ₹37,500 / mo
             </span>
           </div>
 
@@ -291,19 +305,20 @@
               id="base-ctc-input"
               type="text"
               inputmode="numeric"
-              value="5,80,000"
+              value="4,50,000"
               class="w-full pl-8 pr-20 py-2.5 text-lg sm:text-xl font-extrabold font-mono tabular-nums text-ink tactile-input"
               aria-label="Current Annual CTC"
             />
             <span id="base-lpa-badge" class="absolute right-2.5 text-[11px] font-extrabold px-2 py-0.5 bg-tactile-blueTint text-ink border border-ink rounded-full">
-              5.80 LPA
+              4.50 LPA
             </span>
           </div>
 
           <!-- Quick Base CTC Chips -->
           <div class="flex items-center gap-1.5 mt-2.5 flex-wrap">
             <span class="text-[11px] text-tactile-muted font-bold">Base:</span>
-            <button onclick="setBaseCTC(580000)" class="px-2.5 py-0.5 text-[11px] font-extrabold bg-tactile-blueTint text-ink tactile-pill">₹5.8L</button>
+            <button onclick="setBaseCTC(450000)" class="px-2.5 py-0.5 text-[11px] font-extrabold bg-tactile-blueTint text-ink tactile-pill">₹4.5L</button>
+            <button onclick="setBaseCTC(580000)" class="px-2.5 py-0.5 text-[11px] font-bold bg-tactile-gray text-ink tactile-pill">₹5.8L</button>
             <button onclick="setBaseCTC(800000)" class="px-2.5 py-0.5 text-[11px] font-bold bg-tactile-gray text-ink tactile-pill">₹8L</button>
             <button onclick="setBaseCTC(1200000)" class="px-2.5 py-0.5 text-[11px] font-bold bg-tactile-gray text-ink tactile-pill">₹12L</button>
             <button onclick="setBaseCTC(1800000)" class="px-2.5 py-0.5 text-[11px] font-bold bg-tactile-gray text-ink tactile-pill">₹18L</button>
@@ -663,7 +678,7 @@
     // =========================================================================
     // 1. STATE & BENCHMARK PRESETS (MATCHING USER SCREENSHOTS)
     // =========================================================================
-    const DEFAULT_BASE_CTC = 580000;
+    const DEFAULT_BASE_CTC = 450000;
 
     const DEFAULT_SCENARIOS = [
       { id: 'sc-30', label: '30% Hike', hikePct: 30 },
@@ -710,53 +725,20 @@
     }
 
     /**
-     * FY 2026-27 New Tax Regime In-Hand Estimator
-     * - ₹75,000 Standard Deduction
-     * - Zero tax up to ₹12,00,000 taxable income (₹12.75L gross) via Sec 87A rebate
-     * - Standard EPF (₹1,800/mo) + Prof Tax (₹200/mo) = ₹24,000/yr
+     * Simple Estimated In-Hand Calculator:
+     * - Monthly In-Hand = Annual CTC ÷ 14
+     * - Annualized Net = Monthly In-Hand × 12
      */
     function calculateNetTakeHome(annualCTC) {
       if (annualCTC <= 0) {
         return { annualNet: 0, monthlyNet: 0, annualTax: 0, annualDeductions: 0 };
       }
 
-      const stdDeduction = 75000;
-      const taxableIncome = Math.max(0, annualCTC - stdDeduction);
-      let tax = 0;
+      const monthlyNet = Math.round(annualCTC / 14);
+      const annualNet = monthlyNet * 12;
+      const annualDeductions = Math.max(0, annualCTC - annualNet);
 
-      if (taxableIncome > 1200000) {
-        const slabs = [
-          { limit: 400000, rate: 0 },
-          { limit: 800000, rate: 0.05 },
-          { limit: 1200000, rate: 0.10 },
-          { limit: 1600000, rate: 0.15 },
-          { limit: 2000000, rate: 0.20 },
-          { limit: 2400000, rate: 0.25 },
-          { limit: Infinity, rate: 0.30 }
-        ];
-        let prevLimit = 0;
-        for (const slab of slabs) {
-          if (taxableIncome > prevLimit) {
-            const taxableInSlab = Math.min(taxableIncome, slab.limit) - prevLimit;
-            tax += taxableInSlab * slab.rate;
-            prevLimit = slab.limit;
-          } else {
-            break;
-          }
-        }
-        const excessOver12L = taxableIncome - 1200000;
-        if (tax > excessOver12L) {
-          tax = excessOver12L;
-        }
-      }
-
-      const cess = tax * 0.04;
-      const annualTax = Math.round(tax + cess);
-      const annualStatutory = annualCTC >= 300000 ? 24000 : Math.round(annualCTC * 0.05);
-      const annualNet = Math.max(0, annualCTC - annualTax - annualStatutory);
-      const monthlyNet = Math.round(annualNet / 12);
-
-      return { annualNet, monthlyNet, annualTax, annualDeductions: annualStatutory };
+      return { annualNet, monthlyNet, annualTax: 0, annualDeductions };
     }
 
     function computeMetricsForHike(hikePct, label = '', id = null) {
@@ -886,11 +868,11 @@
       document.getElementById('hero-monthly-before-sub').textContent = `From ${formatINR(metric.displayMonthlyBefore)}/mo`;
       document.getElementById('hero-new-annual').textContent = formatINR(metric.newAnnual);
       document.getElementById('hero-new-lpa-pill').textContent = formatLPA(metric.newAnnual);
-      document.getElementById('hero-mode-sub').textContent = isNet ? 'Est. In-Hand (FY26-27)' : 'Gross CTC (÷12)';
+      document.getElementById('hero-mode-sub').textContent = isNet ? 'Est. In-Hand (÷14)' : 'Gross CTC (÷12)';
 
       document.getElementById('header-selected-hike').textContent = `${metric.hikePct.toFixed(2)}%`;
       document.getElementById('mode-indicator-label').textContent = isNet
-        ? 'Showing Estimated Net In-Hand (FY 2026–27 New Regime)'
+        ? 'Showing Estimated In-Hand (Annual CTC ÷ 14)'
         : 'Showing Gross CTC (Annual ÷ 12)';
 
       // Left Card: Current Package
@@ -921,7 +903,7 @@
         const totalDed = metric.annualTax + metric.annualDeductions;
         document.getElementById('sbs-new-deductions').textContent = `-${formatINR(totalDed)}/yr`;
         document.getElementById('sbs-new-net-annual').textContent = formatINR(metric.annualNet);
-        footnoteEl.textContent = '*Includes ₹75k Std Deduction, FY 26-27 Tax & ₹24k/yr EPF+PT';
+        footnoteEl.textContent = '*Estimated In-Hand = Annual CTC ÷ 14';
       } else {
         netExtraEl.classList.add('hidden');
         footnoteEl.textContent = '*Gross CTC values (Annual ÷ 12)';
@@ -1228,12 +1210,12 @@
 
       let donutLabels, donutValues, donutColors;
       if (isNet) {
-        document.getElementById('donut-subtitle').textContent = 'Net In-Hand vs. Tax/EPF';
+        document.getElementById('donut-subtitle').textContent = 'Est. In-Hand (÷14) vs. Diff';
         const baseNet = calculateNetTakeHome(activeMetric.baseAnnual).annualNet;
         const netGain = Math.max(0, activeMetric.annualNet - baseNet);
-        donutLabels = ['Base Net', 'Net Gain', 'Income Tax', 'EPF + PT'];
-        donutValues = [baseNet, netGain, activeMetric.annualTax, activeMetric.annualDeductions];
-        donutColors = ['#2563EB', '#00D064', '#EE4B2B', '#F5A623'];
+        donutLabels = ['Base Net (12mo)', 'Net Gain (12mo)', 'CTC - In-Hand Diff'];
+        donutValues = [baseNet, netGain, activeMetric.annualDeductions];
+        donutColors = ['#2563EB', '#00D064', '#F5A623'];
       } else {
         document.getElementById('donut-subtitle').textContent = 'Base CTC vs. Hike Gain';
         donutLabels = ['Base Annual CTC', 'Absolute Hike Gain'];
@@ -1315,7 +1297,7 @@
       baseInputEl.value = amount.toLocaleString('en-IN');
       syncInputsFromActiveHike();
       renderAll();
-      showToast(`Current Annual CTC set to ${formatINR(amount)}`);
+      showToast(mode === 'net' ? 'Switched to Estimated In-Hand (Annual ÷ 14)' : 'Switched to Gross CTC');
     }
 
     hikeSliderEl.addEventListener('input', (e) => {
@@ -1418,12 +1400,16 @@
       const netBtn = document.getElementById('mode-net-btn');
 
       if (mode === 'gross') {
-        grossBtn.className = 'px-2.5 sm:px-3.5 py-1.5 rounded-[8px] text-xs font-extrabold transition-all bg-ink text-white';
-        netBtn.className = 'px-2.5 sm:px-3.5 py-1.5 rounded-[8px] text-xs font-extrabold transition-all text-ink hover:bg-white/60 flex items-center gap-1';
+        grossBtn.className = 'py-2.5 px-3 rounded-[10px] text-xs sm:text-sm font-extrabold transition-all bg-ink text-white border-2 border-ink flex items-center justify-center gap-2';
+        netBtn.className = 'py-2.5 px-3 rounded-[10px] text-xs sm:text-sm font-extrabold transition-all text-ink hover:bg-white/70 border-2 border-transparent flex items-center justify-center gap-2';
       } else {
-        netBtn.className = 'px-2.5 sm:px-3.5 py-1.5 rounded-[8px] text-xs font-extrabold transition-all bg-ink text-white flex items-center gap-1';
-        grossBtn.className = 'px-2.5 sm:px-3.5 py-1.5 rounded-[8px] text-xs font-extrabold transition-all text-ink hover:bg-white/60';
+        netBtn.className = 'py-2.5 px-3 rounded-[10px] text-xs sm:text-sm font-extrabold transition-all bg-tactile-green text-ink border-2 border-ink flex items-center justify-center gap-2';
+        grossBtn.className = 'py-2.5 px-3 rounded-[10px] text-xs sm:text-sm font-extrabold transition-all text-ink hover:bg-white/70 border-2 border-transparent flex items-center justify-center gap-2';
       }
+
+      renderAll();
+      showToast(mode === 'net' ? 'Switched to Estimated In-Hand (Annual ÷ 14)' : 'Switched to Gross CTC (Annual ÷ 12)');
+    }
 
       renderAll();
       showToast(mode === 'net' ? 'Switched to Estimated In-Hand (FY 2026-27)' : 'Switched to Gross CTC');
@@ -1448,7 +1434,7 @@
       baseInputEl.value = DEFAULT_BASE_CTC.toLocaleString('en-IN');
       syncInputsFromActiveHike();
       setCalculationMode('gross');
-      showToast('Reset to ₹5,80,000 & default hike offers', 'success');
+      showToast('Reset to ₹4,50,000 & default hike offers', 'success');
     }
 
     function copySummaryTable() {
