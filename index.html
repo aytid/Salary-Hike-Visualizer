@@ -214,16 +214,16 @@
       <button
         id="mode-gross-btn"
         onclick="setCalculationMode('gross')"
-        class="py-1.5 px-2.5 rounded-[8px] text-[11px] sm:text-xs font-extrabold transition-all bg-ink text-white border-2 border-ink flex items-center justify-center gap-1.5"
+        class="py-1.5 px-2.5 rounded-[8px] text-[11px] sm:text-xs font-extrabold transition-all text-ink hover:bg-white/70 border-2 border-transparent flex items-center justify-center gap-1.5"
       >
         <i data-lucide="wallet" class="w-3.5 h-3.5 stroke-[2.5]"></i>
         <span>Gross CTC</span>
-        <span class="hidden sm:inline-block text-[9px] px-1.5 py-0.5 bg-white/15 text-white rounded-full font-mono">÷ 12</span>
+        <span class="hidden sm:inline-block text-[9px] px-1.5 py-0.5 bg-white text-ink border border-ink rounded-full font-mono">÷ 12</span>
       </button>
       <button
         id="mode-net-btn"
         onclick="setCalculationMode('net')"
-        class="py-1.5 px-2.5 rounded-[8px] text-[11px] sm:text-xs font-extrabold transition-all text-ink hover:bg-white/70 border-2 border-transparent flex items-center justify-center gap-1.5"
+        class="py-1.5 px-2.5 rounded-[8px] text-[11px] sm:text-xs font-extrabold transition-all bg-tactile-green text-ink border-2 border-ink flex items-center justify-center gap-1.5"
       >
         <i data-lucide="banknote" class="w-3.5 h-3.5 stroke-[2.5]"></i>
         <span>Est. In-Hand</span>
@@ -231,6 +231,372 @@
       </button>
     </nav>
 
+    <!-- ===================================================================== -->
+    <!-- 2. COMPACT CONTROL & HIKE SELECTOR BAR                                -->
+    <!-- ===================================================================== -->
+    <section class="tactile-card p-3.5 sm:p-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-center">
+
+        <!-- Left (4 cols): Current Annual CTC Input -->
+        <div class="lg:col-span-4 lg:border-r-2 lg:border-dashed lg:border-dotgrid lg:pr-5">
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="base-ctc-input" class="text-xs font-extrabold uppercase tracking-wider text-tactile-muted">
+              1. Current Annual CTC
+            </label>
+            <span id="base-monthly-pill" class="text-[11px] font-extrabold px-2 py-0.5 bg-tactile-blueTint text-ink tactile-tag font-mono tabular-nums">
+              ₹32,143 / mo
+            </span>
+          </div>
+
+          <div class="relative flex items-center">
+            <span class="absolute left-3.5 text-base font-extrabold text-tactile-muted select-none">₹</span>
+            <input
+              id="base-ctc-input"
+              type="text"
+              inputmode="numeric"
+              value="4,50,000"
+              class="w-full pl-8 pr-20 py-2.5 text-lg sm:text-xl font-extrabold font-mono tabular-nums text-ink tactile-input"
+              aria-label="Current Annual CTC"
+            />
+            <span id="base-lpa-badge" class="absolute right-2.5 text-[11px] font-extrabold px-2 py-0.5 bg-tactile-blueTint text-ink border border-ink rounded-full">
+              4.50 LPA
+            </span>
+          </div>
+
+          <!-- Quick Base CTC Chips -->
+          <div class="flex items-center gap-1.5 mt-2.5 flex-wrap">
+            <span class="text-[11px] text-tactile-muted font-bold">Base:</span>
+            <button onclick="setBaseCTC(450000)" class="px-2.5 py-0.5 text-[11px] font-extrabold bg-tactile-blueTint text-ink tactile-pill">₹4.5L</button>
+            <button onclick="setBaseCTC(580000)" class="px-2.5 py-0.5 text-[11px] font-bold bg-tactile-gray text-ink tactile-pill">₹5.8L</button>
+            <button onclick="setBaseCTC(800000)" class="px-2.5 py-0.5 text-[11px] font-bold bg-tactile-gray text-ink tactile-pill">₹8L</button>
+            <button onclick="setBaseCTC(1200000)" class="px-2.5 py-0.5 text-[11px] font-bold bg-tactile-gray text-ink tactile-pill">₹12L</button>
+            <button onclick="setBaseCTC(1800000)" class="px-2.5 py-0.5 text-[11px] font-bold bg-tactile-gray text-ink tactile-pill">₹18L</button>
+          </div>
+        </div>
+
+        <!-- Right (8 cols): Interactive Hike Selector (Quick Pills + Slider + Bi-directional New CTC) -->
+        <div class="lg:col-span-8">
+          <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2 mb-2.5">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-ink flex items-center gap-1.5">
+              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+              <span>2. Select or Adjust Hike %</span>
+            </span>
+
+            <!-- Benchmark Quick-Select Pills (wraps cleanly on mobile) -->
+            <div id="quick-hike-pills" class="flex flex-wrap items-center gap-1.5">
+              <!-- Populated dynamically with 30%, 50%, 70%, 90%, 100% pills -->
+            </div>
+          </div>
+
+          <!-- Slider + Bi-directional Hike % & New CTC Inputs + Pin/Add Button -->
+          <div class="grid grid-cols-2 sm:grid-cols-12 gap-3 items-center bg-canvas p-3 rounded-[12px] border-2 border-ink">
+            <!-- Hike Slider (full width on mobile, 5 cols on desktop) -->
+            <div class="col-span-2 sm:col-span-5">
+              <div class="flex justify-between text-[11px] font-bold text-tactile-muted mb-1">
+                <span>Slide Hike %</span>
+                <span id="slider-live-badge" class="font-mono font-extrabold text-ink bg-tactile-mint px-1.5 rounded border border-ink">30.00%</span>
+              </div>
+              <input
+                id="hike-slider"
+                type="range"
+                min="0"
+                max="150"
+                step="1"
+                value="30"
+                class="w-full"
+                aria-label="Hike Percentage Slider"
+              />
+              <div class="flex justify-between text-[10px] font-mono font-bold text-tactile-muted mt-1">
+                <span>0%</span>
+                <span>50%</span>
+                <span>100%</span>
+                <span>150%</span>
+              </div>
+            </div>
+
+            <!-- Exact Hike % Input -->
+            <div class="col-span-1 sm:col-span-2">
+              <label for="active-hike-input" class="block text-[10px] font-extrabold uppercase text-tactile-muted mb-1">Hike %</label>
+              <div class="relative flex items-center">
+                <input
+                  id="active-hike-input"
+                  type="number"
+                  step="0.01"
+                  value="30"
+                  class="w-full pl-2.5 pr-6 py-2 text-sm font-extrabold font-mono tabular-nums text-ink tactile-input"
+                />
+                <span class="absolute right-2 text-xs font-extrabold text-tactile-muted">%</span>
+              </div>
+            </div>
+
+            <!-- Bi-directional New Annual CTC Input -->
+            <div class="col-span-1 sm:col-span-3">
+              <label for="active-new-ctc-input" class="block text-[10px] font-extrabold uppercase text-tactile-muted mb-1">New Annual CTC</label>
+              <div class="relative flex items-center">
+                <span class="absolute left-2.5 text-xs font-extrabold text-tactile-muted">₹</span>
+                <input
+                  id="active-new-ctc-input"
+                  type="text"
+                  inputmode="numeric"
+                  value="5,85,000"
+                  class="w-full pl-6 pr-2 py-2 text-sm font-extrabold font-mono tabular-nums text-ink tactile-input"
+                />
+              </div>
+            </div>
+
+            <!-- Pin / Add to Comparison Button -->
+            <div class="col-span-2 sm:col-span-2 flex sm:items-end h-full">
+              <button
+                type="button"
+                onclick="pinCurrentCustomOffer()"
+                class="w-full py-2.5 sm:py-2 px-2.5 bg-tactile-green hover:bg-tactile-greenHover text-ink text-xs font-extrabold tactile-btn flex items-center justify-center gap-1"
+                title="Save this custom hike percentage into the side-by-side comparison list"
+              >
+                <i data-lucide="plus" class="w-4 h-4 stroke-[3]"></i>
+                <span>+ Add</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 3. HERO KPI TILES ROW                                                 -->
+    <!-- ===================================================================== -->
+    <section aria-label="Key Salary Metrics" class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+      <!-- Tile 1: Monthly Increase (Prominent Mint / Tactile Green) -->
+      <div class="col-span-2 sm:col-span-1 tactile-card-mint p-3.5 sm:p-4 flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-ink">Monthly Increase</span>
+          <span id="hero-hike-pill" class="px-2 py-0.5 text-[10px] font-extrabold font-mono bg-tactile-green text-ink tactile-tag">
+            +30.00%
+          </span>
+        </div>
+        <p id="hero-monthly-gain" class="text-2xl sm:text-3xl font-extrabold font-mono tabular-nums text-ink mt-1.5 leading-none">
+          +₹9,643
+        </p>
+        <p id="hero-annual-gain-sub" class="text-[11px] font-bold text-tactile-muted mt-1.5">
+          +₹1,35,000 / year
+        </p>
+      </div>
+
+      <!-- Tile 2: Monthly (After) -->
+      <div class="tactile-card-cream p-3.5 sm:p-4 flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-ink">Monthly (After)</span>
+          <span class="w-2 h-2 rounded-full bg-tactile-amber border border-ink shrink-0"></span>
+        </div>
+        <p id="hero-monthly-after" class="text-xl sm:text-2xl font-extrabold font-mono tabular-nums text-ink mt-1.5 leading-none">
+          ₹41,786
+        </p>
+        <p id="hero-monthly-before-sub" class="text-[10px] sm:text-[11px] font-bold text-tactile-muted mt-1.5 truncate">
+          From ₹32,143/mo
+        </p>
+      </div>
+
+      <!-- Tile 3: New Annual CTC -->
+      <div class="tactile-card p-3.5 sm:p-4 flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-ink">New Annual CTC</span>
+          <span id="hero-new-lpa-pill" class="text-[10px] font-extrabold font-mono px-1.5 py-0.5 bg-tactile-blueTint text-ink border border-ink rounded-full shrink-0">
+            5.85 LPA
+          </span>
+        </div>
+        <p id="hero-new-annual" class="text-xl sm:text-2xl font-extrabold font-mono tabular-nums text-ink mt-1.5 leading-none">
+          ₹5,85,000
+        </p>
+        <p id="hero-mode-sub" class="text-[10px] sm:text-[11px] font-bold text-tactile-muted mt-1.5 truncate">
+          Est. In-Hand (÷14)
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 4. SIDE-BY-SIDE COMPARISON (3-CARD SPOTLIGHT FIRST, THEN ALL OFFERS)  -->
+    <!-- ===================================================================== -->
+    <section id="side-by-side-section" class="space-y-4">
+
+      <!-- Section Header Bar -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2.5 py-1 rounded-[8px] bg-ink text-white text-xs font-extrabold tracking-wide border-2 border-ink">
+            SIDE-BY-SIDE
+          </span>
+          <h1 class="text-base sm:text-lg font-extrabold text-ink">
+            Current vs. Selected (<span id="header-selected-hike" class="underline decoration-tactile-green decoration-4 underline-offset-2">30.00%</span>)
+          </h1>
+        </div>
+        <div class="flex items-center justify-between sm:justify-end gap-2">
+          <span id="mode-indicator-label" class="text-[11px] sm:text-xs font-bold text-tactile-muted">
+            Showing Estimated In-Hand (Annual CTC ÷ 14)
+          </span>
+          <button onclick="copySummaryTable()" class="px-3 py-1.5 text-xs font-extrabold bg-white hover:bg-tactile-gray text-ink tactile-btn flex items-center gap-1.5 shrink-0">
+            <i data-lucide="copy" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+            <span>Copy Summary</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- PART A: Detailed 3-Card Side-by-Side Spotlight -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+
+        <!-- Column 1: CURRENT PACKAGE CARD (4 cols) -->
+        <div class="lg:col-span-4 tactile-card p-4 sm:p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-tactile-muted flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-tactile-blue border border-ink"></span>
+                <span>Current Package</span>
+              </span>
+              <span class="px-2 py-0.5 text-[10px] font-extrabold bg-tactile-blueTint text-ink tactile-tag">BEFORE</span>
+            </div>
+
+            <div class="mb-4">
+              <p class="text-[11px] font-bold uppercase text-tactile-muted">Monthly</p>
+              <p id="sbs-current-monthly" class="text-2xl sm:text-3xl font-extrabold font-mono tabular-nums text-ink mt-0.5">₹32,143</p>
+            </div>
+
+            <dl class="space-y-2 text-sm pt-1">
+              <div class="flex justify-between items-center py-1.5 border-b-2 border-dashed border-ink/20">
+                <dt class="text-tactile-muted font-bold">Current Annual CTC</dt>
+                <dd id="sbs-current-annual" class="font-extrabold font-mono tabular-nums text-ink text-base">₹4,50,000</dd>
+              </div>
+              <div class="flex justify-between items-center py-1">
+                <dt class="text-tactile-muted font-bold">Current Package Scale</dt>
+                <dd id="sbs-current-lpa" class="font-extrabold font-mono tabular-nums text-ink">4.50 LPA</dd>
+              </div>
+            </dl>
+          </div>
+          <div class="mt-4 pt-3 border-t-2 border-ink/15 text-[11px] font-bold text-tactile-muted">
+            Baseline package used for all hike comparisons
+          </div>
+        </div>
+
+        <!-- Column 2: NET HIKE GAIN BRIDGE (4 cols) -->
+        <div class="lg:col-span-4 tactile-card-mint p-4 sm:p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-ink flex items-center gap-1.5">
+                <i data-lucide="trending-up" class="w-4 h-4 stroke-[2.5]"></i>
+                <span>Net Hike Gain</span>
+              </span>
+              <span id="sbs-delta-pct" class="px-2 py-0.5 text-[10px] font-extrabold font-mono bg-tactile-green text-ink tactile-tag">30.00%</span>
+            </div>
+
+            <div class="mb-4">
+              <p class="text-[11px] font-bold uppercase text-tactile-muted">Monthly Increase</p>
+              <p id="sbs-delta-monthly" class="text-2xl sm:text-3xl font-extrabold font-mono tabular-nums text-ink mt-0.5">+₹9,643</p>
+            </div>
+
+            <dl class="space-y-2 text-sm pt-1">
+              <div class="flex justify-between items-center py-1.5 border-b-2 border-dashed border-ink/20">
+                <dt class="text-tactile-muted font-bold">Annual Increase</dt>
+                <dd id="sbs-delta-annual" class="font-extrabold font-mono tabular-nums text-ink text-base">+₹1,35,000</dd>
+              </div>
+            </dl>
+          </div>
+          <div class="mt-4 pt-3 border-t-2 border-ink/15 text-[11px] font-bold text-ink/70">
+            Jump from your current package to the selected offer
+          </div>
+        </div>
+
+        <!-- Column 3: SELECTED NEW OFFER CARD (4 cols) -->
+        <div class="lg:col-span-4 tactile-card-cream p-4 sm:p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span id="sbs-new-label" class="text-xs font-extrabold uppercase tracking-wider text-ink flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-tactile-amber border border-ink"></span>
+                <span>New Offer (30% Hike)</span>
+              </span>
+              <span id="sbs-new-hike-badge" class="px-2 py-0.5 text-[10px] font-extrabold font-mono bg-tactile-amber text-ink tactile-tag">+30.00%</span>
+            </div>
+
+            <div class="mb-4 flex items-end justify-between gap-2">
+              <div>
+                <p class="text-[11px] font-bold uppercase text-tactile-muted">Monthly (After)</p>
+                <p id="sbs-new-monthly" class="text-2xl sm:text-3xl font-extrabold font-mono tabular-nums text-ink mt-0.5">₹41,786</p>
+              </div>
+              <span id="sbs-new-monthly-pill" class="text-[11px] font-extrabold font-mono px-2 py-0.5 bg-tactile-mint text-ink tactile-tag">+₹9,643/mo</span>
+            </div>
+
+            <dl class="space-y-2 text-sm pt-1">
+              <div class="flex justify-between items-center py-1.5 border-b-2 border-dashed border-ink/20">
+                <dt class="text-tactile-muted font-bold">New Annual CTC</dt>
+                <dd id="sbs-new-annual" class="font-extrabold font-mono tabular-nums text-ink text-base">₹5,85,000</dd>
+              </div>
+              <div class="flex justify-between items-center py-1">
+                <dt class="text-tactile-muted font-bold">New Package Scale</dt>
+                <dd id="sbs-new-lpa" class="font-extrabold font-mono tabular-nums text-ink">5.85 LPA</dd>
+              </div>
+              <!-- In-Hand Breakdown (shown when Est. In-Hand mode is active) -->
+              <div id="sbs-net-extra" class="pt-2 mt-1 border-t-2 border-dashed border-ink/20 text-xs space-y-1">
+                <div class="flex justify-between text-tactile-muted font-bold">
+                  <span>CTC − In-Hand Diff (Annual)</span>
+                  <span id="sbs-new-deductions" class="font-mono font-extrabold text-tactile-coral">-₹83,568/yr</span>
+                </div>
+                <div class="flex justify-between font-extrabold text-ink">
+                  <span>Est. Annual Net In-Hand</span>
+                  <span id="sbs-new-net-annual" class="font-mono text-ink">₹5,01,432</span>
+                </div>
+              </div>
+            </dl>
+          </div>
+
+          <div class="mt-4 pt-3 border-t-2 border-ink/15 flex items-center justify-between text-[11px] font-bold text-tactile-muted">
+            <span id="sbs-footnote">*Estimated In-Hand = Annual CTC ÷ 14</span>
+            <button onclick="pinCurrentCustomOffer()" class="text-ink bg-white px-2.5 py-0.5 tactile-pill font-extrabold hover:bg-tactile-green">
+              Save to Matrix
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PART B: All Offers Comparison Matrix (Stacked Cards on Mobile, 6-Col Table on Desktop) -->
+      <div class="tactile-card overflow-hidden">
+        <div class="px-3.5 sm:px-6 py-3.5 bg-tactile-gray border-b-2 border-ink flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-ink">All Offers Comparison</h2>
+            <p class="text-[11px] sm:text-xs font-semibold text-tactile-muted">Tap any offer to spotlight it at the top</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="sortScenarios()" class="px-2.5 py-1.5 text-xs font-extrabold bg-white hover:bg-tactile-cream text-ink tactile-btn flex items-center gap-1">
+              <i data-lucide="arrow-up-down" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+              <span>Sort %</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mobile-Only Vertical Card Stack (< 768px) — ZERO HORIZONTAL SCROLL -->
+        <div id="comparison-cards-mobile" class="md:hidden p-3 space-y-3 bg-canvas">
+          <!-- Dynamically rendered tactile offer cards -->
+        </div>
+
+        <!-- Desktop-Only 6-Column Table (>= 768px) -->
+        <div class="hidden md:block overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-canvas border-b-2 border-ink text-[11px] font-extrabold uppercase tracking-wider text-ink">
+                <th class="py-3 px-4 sm:px-6">Offer / Hike Tier</th>
+                <th class="py-3 px-4 text-right">New Annual CTC</th>
+                <th class="py-3 px-4 text-right">Monthly (Before)</th>
+                <th class="py-3 px-4 text-right">Monthly (After)</th>
+                <th class="py-3 px-4 text-right">Monthly Increase</th>
+                <th class="py-3 px-4 sm:px-6 text-center">Action</th>
+              </tr>
+            </thead>
+            <tbody id="comparison-table-body" class="divide-y-2 divide-dotgrid text-xs sm:text-sm">
+              <!-- Dynamically rendered offer comparison rows -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 5. VISUAL ANALYTICS & CHARTS                                          -->
     <!-- ===================================================================== -->
     <!-- 1. HERO KPI TILES (FRONT & CENTER FOR MOBILE-FIRST SCANNABILITY)      -->
     <!-- ===================================================================== -->
@@ -694,7 +1060,7 @@
       activeHikePct: 30,
       activeLabel: '30% Hike',
       selectedScenarioId: 'sc-30',
-      mode: 'gross',              // 'gross' | 'net'
+      mode: 'net',                // 'gross' | 'net'
       sortAsc: true
     };
 
@@ -1425,11 +1791,11 @@
       state.activeHikePct = 30;
       state.activeLabel = '30% Hike';
       state.selectedScenarioId = 'sc-30';
-      state.mode = 'gross';
+      state.mode = 'net';
 
       baseInputEl.value = DEFAULT_BASE_CTC.toLocaleString('en-IN');
       syncInputsFromActiveHike();
-      setCalculationMode('gross');
+      setCalculationMode('net');
       showToast('Reset to ₹4,50,000 & default hike offers', 'success');
     }
 
